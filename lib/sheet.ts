@@ -6,7 +6,7 @@ const SHEET_NAMES = {
   config: "config",
   categories: "katagori",
   catalog: "katalog",
-  shopee: "link shopee",
+  shopee: "link",
   footer: "footer",
 } as const
 
@@ -75,6 +75,10 @@ function pick(row: Row, aliases: string[]) {
   for (const alias of aliases) {
     if (row[alias]) return row[alias]
   }
+  for (const alias of aliases) {
+    const key = Object.keys(row).find((k) => k.startsWith(alias) && row[k])
+    if (key) return row[key]
+  }
   return ""
 }
 
@@ -115,9 +119,10 @@ export async function getStoreData(): Promise<StoreData> {
       }))
       .filter((p) => p.name)
 
-    const headerCell = normKey(categoryRows[0]?.[0] ?? "")
-    const categoryBody = /kategori|katagori|nama/.test(headerCell) ? categoryRows.slice(1) : categoryRows
-    const sheetCategories = categoryBody.map((r) => r.find((c) => c.trim())?.trim() ?? "").filter(Boolean)
+    const sheetCategories = categoryRows
+      .flat()
+      .map((c) => c.trim())
+      .filter((c) => c && !/^(kategori|katagori|nama kategori)$/i.test(c))
 
     const categories = [...new Set(sheetCategories.length ? sheetCategories : DEFAULT_CATEGORIES)]
     for (const product of products) {
