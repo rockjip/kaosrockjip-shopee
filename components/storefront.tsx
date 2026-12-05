@@ -1,7 +1,7 @@
 "use client"
 
-import { PackageSearch } from "lucide-react"
-import { useCallback, useDeferredValue, useMemo, useState } from "react"
+import { ArrowUp, Loader2, PackageSearch } from "lucide-react"
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import useSWR from "swr"
 import { BottomNav } from "./bottom-nav"
 import { CartDrawer, type BuyerInfo } from "./cart-drawer"
@@ -23,6 +23,7 @@ import {
   shopeeTargets,
 } from "@/lib/utils"
 
+const PAGE_SIZE = 20
 const fetcher = (url: string) => fetch(url).then((res) => res.json() as Promise<StoreData>)
 
 export function Storefront({ initialData }: { initialData: StoreData }) {
@@ -36,12 +37,14 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const cart = useCart()
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("Semua")
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [lightbox, setLightbox] = useState<Product | null>(null)
   const [sizeSheet, setSizeSheet] = useState<{ product: Product; mode: SizeSheetMode } | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [shopeeModal, setShopeeModal] = useState<ShopeeModalState | null>(null)
   const [info, setInfo] = useState<InfoModalState | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
   const deferredQuery = useDeferredValue(query)
   const filtered = useMemo(() => {
@@ -53,6 +56,29 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       return product.name.toLowerCase().includes(q) || product.category.toLowerCase().includes(q)
     })
   }, [products, category, deferredQuery])
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [category, deferredQuery])
+
+  const visibleProducts = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
+  const hasMore = visibleCount < filtered.length
+
+  useEffect(() => {
+    if (!hasMore) return
+    const el = loadMoreRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filtered.length))
+        }
+      },
+      { rootMargin: "300px" },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasMore, filtered.length])
 
   const showToast = (message: string) => {
     setToast(message)
@@ -75,7 +101,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       action: adminWa
         ? {
             label: "Hubungi Admin via WhatsApp",
-            href: `https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Admin ${config.storeName}, saya tertarik menjadi dropshipper.`)}`,
+            href: `https://wa.me{adminWa}?text=${encodeURIComponent(`Halo Admin ${config.storeName}, saya tertarik menjadi dropshipper.`)}`,
           }
         : undefined,
     })
@@ -107,10 +133,9 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const shareToWhatsApp = () => {
     const message =
       "Rekomendasi tempat cari kaos musik nih, Gudang Kaos Musik Rockjip. Langsung cek katalog lengkapnya di web app mereka ya:\nhttps://gudangkaosrockjip.com"
-    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+    window.open(`https://wa.me{encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
   }
-
-  const handleAddToCart = (product: Product, size: string, qty: number) => {
+    const handleAddToCart = (product: Product, size: string, qty: number) => {
     cart.add(product, size, qty)
     setSizeSheet(null)
     showToast(`${product.name} (${size}) masuk keranjang`)
@@ -160,7 +185,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       "",
       "Mohon informasi selanjutnya. Terima kasih!",
     ].join("\n")
-    window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+    window.open(`https://wa.me{adminWa}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
   }
 
   const openSizeForCart = useCallback((product: Product) => setSizeSheet({ product, mode: "cart" }), [])
@@ -198,22 +223,51 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 className="text-sm font-bold">{category === "Semua" ? "Semua Produk" : category}</h2>
           <p className="text-xs text-muted-foreground" aria-live="polite">
-            {filtered.length} produk
+            Menampilkan {visibleProducts.length} dari {filtered.length} produk
           </p>
         </div>
 
-        {filtered.length ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {filtered.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onImageClick={setLightbox}
-                onBuy={openSizeForCart}
-                onShopee={openSizeForShopee}
-              />
-            ))}
-          </div>
+        {visibleProducts.length ? (
+          <>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {visibleProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onImageClick={setLightbox}
+                  onBuy={openSizeForCart}
+                  onShopee={openSizeForShopee}
+                />
+              ))}
+            </div>
+
+            {hasMore ? (
+              <div ref={loadMoreRef} className="mt-6 flex flex-col items-center gap-3">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Memuat produk lainnya...</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filtered.length))}
+                  className="h-10 rounded-full border border-border bg-card px-5 text-xs font-semibold text-foreground hover:bg-accent"
+                >
+                  Muat Lebih Banyak ({filtered.length - visibleProducts.length} tersisa)
+                </button>
+              </div>
+            ) : filtered.length > PAGE_SIZE ? (
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  <ArrowUp className="size-3.5" />
+                  Kembali ke atas
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="flex flex-col items-center gap-3 py-20 text-center">
             <PackageSearch className="size-10 text-muted-foreground" aria-hidden="true" />
@@ -237,6 +291,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       <BottomNav
         onCatalog={() => {
           setCategory("Semua")
+          setVisibleCount(PAGE_SIZE)
           window.scrollTo({ top: 0, behavior: "smooth" })
         }}
         onHowToOrder={() => setInfo({ title: "Cara Pesan", body: footer.caraPesan })}
@@ -277,3 +332,4 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
     </>
   )
 }
+
