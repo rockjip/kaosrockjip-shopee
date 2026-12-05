@@ -101,7 +101,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       action: adminWa
         ? {
             label: "Hubungi Admin via WhatsApp",
-            href: `https://wa.me{adminWa}?text=${encodeURIComponent(`Halo Admin ${config.storeName}, saya tertarik menjadi dropshipper.`)}`,
+            href: "https://wa.me" + adminWa + "?text=" + encodeURIComponent("Halo Admin " + config.storeName + ", saya tertarik menjadi dropshipper."),
           }
         : undefined,
     })
@@ -133,7 +133,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const shareToWhatsApp = () => {
     const message =
       "Rekomendasi tempat cari kaos musik nih, Gudang Kaos Musik Rockjip. Langsung cek katalog lengkapnya di web app mereka ya:\nhttps://gudangkaosrockjip.com"
-    window.open(`https://wa.me{encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+   window.open("https://wa.me" + encodeURIComponent(message), "_blank", "noopener,noreferrer")
   }
     const handleAddToCart = (product: Product, size: string, qty: number) => {
     cart.add(product, size, qty)
@@ -185,7 +185,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       "",
       "Mohon informasi selanjutnya. Terima kasih!",
     ].join("\n")
-    window.open(`https://wa.me{adminWa}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+    window.open("https://wa.me" + adminWa + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer")
   }
 
   const openSizeForCart = useCallback((product: Product) => setSizeSheet({ product, mode: "cart" }), [])
