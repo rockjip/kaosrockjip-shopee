@@ -101,7 +101,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       action: adminWa
         ? {
             label: "Hubungi Admin via WhatsApp",
-            href: "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent("Halo Admin " + config.storeName + ", saya tertarik menjadi dropshipper."),
+            href: "https://whatsapp.com" + "/send?phone=" + adminWa + "&text=" + encodeURIComponent("Halo Admin " + config.storeName + ", saya tertarik menjadi dropshipper."),
           }
         : undefined,
     })
@@ -131,12 +131,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   }
 
   const shareToWhatsApp = () => {
-    const message =
-      "Rekomendasi tempat cari kaos musik nih, Gudang Kaos Musik Rockjip. Langsung cek katalog lengkapnya di web app mereka ya:\nhttps://gudangkaosrockjip.com"
-  const waShareUrl = "https://whatsapp.com" + encodeURIComponent(message)
-window.location.href = waShareUrl
-window.location.href = waShareUrl
-window.open(waShareUrl, "_blank", "noopener,noreferrer")
+    const waShareUrl = "https://whatsapp.com" + "/send?text=" + encodeURIComponent(message)
 window.open(waShareUrl, "_blank", "noopener,noreferrer")
   }
     const handleAddToCart = (product: Product, size: string, qty: number) => {
@@ -187,12 +182,9 @@ window.open(waShareUrl, "_blank", "noopener,noreferrer")
       "*Detail Barang:*",
       detail,
       "",
-     const waOrderUrl = "https:" + "//" + "https://whatsapp.com" + "/send?phone=" + adminWa + "&text=" + encodeURIComponent(message)
+     const waOrderUrl = "https://whatsapp.com" + "/send?phone=" + adminWa + "&text=" + encodeURIComponent(message)
 window.open(waOrderUrl, "_blank", "noopener,noreferrer")
-   const waOrderUrl = "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent(message)
-window.location.href = waOrderUrl
-window.open(waOrderUrl, "_blank", "noopener,noreferrer")
-    window.location.href = "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent(message)
+
   }
 
   const openSizeForCart = useCallback((product: Product) => setSizeSheet({ product, mode: "cart" }), [])
