@@ -60,7 +60,6 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   }
 
   const adminWa = normalizeWaNumber(config.adminWa)
-  const shopUrl = typeof window !== "undefined" ? window.location.href.split("#")[0] : ""
 
   const openDropshipper = (value: string) => {
     const content = value.trim() || config.dropshipper.trim()
@@ -82,17 +81,33 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
     })
   }
 
-  const shareToWhatsApp = () => {
-    const value = footer.shareWa.trim()
-    if (isUrl(value)) {
-      window.open(value, "_blank", "noopener,noreferrer")
+  const openBonus = () => {
+    const content = config.bonus.trim()
+    if (isUrl(content)) {
+      window.open(content, "_blank", "noopener,noreferrer")
       return
     }
-    const digits = value.replace(/\D/g, "")
-    const isPhone = digits.length >= 8 && digits.length === value.replace(/[\s+\-]/g, "").length
-    const message = `${isPhone || !value ? `Yuk cek katalog ${config.storeName}!` : value}\n${shopUrl}`
-    const target = isPhone ? `https://wa.me/${normalizeWaNumber(digits)}` : "https://wa.me/"
-    window.open(`${target}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+    setInfo({
+      title: "Bonus",
+      body: content || `Info bonus ${config.storeName} akan segera hadir. Pantau terus ya!`,
+    })
+  }
+
+  const openCariProduk = () => {
+    const target = config.cariProduk.trim()
+    if (isUrl(target)) {
+      window.open(target, "_blank", "noopener,noreferrer")
+      return
+    }
+    const input = document.getElementById("product-search") as HTMLInputElement | null
+    input?.scrollIntoView({ behavior: "smooth", block: "center" })
+    input?.focus()
+  }
+
+  const shareToWhatsApp = () => {
+    const message =
+      "Rekomendasi tempat cari kaos musik nih, Gudang Kaos Musik Rockjip. Langsung cek katalog lengkapnya di web app mereka ya:\nhttps://gudangkaosrockjip.com"
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
   }
 
   const handleAddToCart = (product: Product, size: string, qty: number) => {
@@ -165,7 +180,8 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
             storeName={config.storeName}
             cartCount={cart.count}
             onCartClick={() => setCartOpen(true)}
-            onDropshipperClick={() => openDropshipper(config.dropshipper)}
+            onSearchClick={openCariProduk}
+            onBonusClick={openBonus}
           />
           <SearchBar value={query} onChange={setQuery} />
           <CategoryBar categories={categories} active={category} onChange={setCategory} />

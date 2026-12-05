@@ -11,6 +11,8 @@ export type StoreConfig = {
   storeName: string
   dropshipper: string
   adminWa: string
+  bonus: string
+  cariProduk: string
 }
 
 export type ShopeeLinks = {

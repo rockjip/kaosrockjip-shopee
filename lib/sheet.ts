@@ -105,7 +105,7 @@ export async function getStoreData(): Promise<StoreData> {
       fetchSheet(sheetId, SHEET_NAMES.footer),
     ])
 
-    const config = readSettings(configRows, ["logo", "nama toko", "no wa admin"])
+    const config = readSettings(configRows, ["logo", "nama toko", "no wa admin", "bonus", "cari produk"])
     const shopee = readSettings(shopeeRows, ["kategori kaos", "kategori topi", "kategori hoodie"])
     const footer = readSettings(footerRows, ["cara pesan", "icon share no wa", "icon dropshipper"])
 
@@ -138,6 +138,8 @@ export async function getStoreData(): Promise<StoreData> {
         storeName: pick(config, ["nama toko"]) || DEMO_DATA.config.storeName,
         dropshipper: pick(config, ["dropshipper"]),
         adminWa: pick(config, ["no wa admin", "wa admin", "no wa"]),
+        bonus: pick(config, ["bonus"]),
+        cariProduk: pick(config, ["cari produk", "cariproduk"]),
       },
       categories,
       products,

@@ -34,6 +34,8 @@ export const DEMO_DATA: StoreData = {
     storeName: "Gudang Kaos Rockjip",
     dropshipper: "",
     adminWa: "6281234567890",
+    bonus: "",
+    cariProduk: "",
   },
   categories: DEFAULT_CATEGORIES,
   products: [

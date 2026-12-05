@@ -1,6 +1,6 @@
 "use client"
 
-import { ShoppingCart, Truck } from "lucide-react"
+import { Gift, Search, ShoppingCart } from "lucide-react"
 import { normalizeImage } from "@/lib/utils"
 
 type StoreHeaderProps = {
@@ -8,12 +8,13 @@ type StoreHeaderProps = {
   storeName: string
   cartCount: number
   onCartClick: () => void
-  onDropshipperClick: () => void
+  onSearchClick: () => void
+  onBonusClick: () => void
 }
 
-export function StoreHeader({ logo, storeName, cartCount, onCartClick, onDropshipperClick }: StoreHeaderProps) {
+export function StoreHeader({ logo, storeName, cartCount, onCartClick, onSearchClick, onBonusClick }: StoreHeaderProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 md:gap-3">
       {/* eslint-disable-next-line @next/next/no-img-element -- logo can come from any host listed in the sheet */}
       <img
         src={normalizeImage(logo, 120) || "/logo.png"}
@@ -23,11 +24,20 @@ export function StoreHeader({ logo, storeName, cartCount, onCartClick, onDropshi
       <h1 className="min-w-0 flex-1 truncate text-base font-extrabold tracking-tight md:text-lg">{storeName}</h1>
       <button
         type="button"
-        onClick={onDropshipperClick}
+        onClick={onSearchClick}
         className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
       >
-        <Truck className="size-4" aria-hidden="true" />
-        <span>Dropship</span>
+        <Search className="size-4" aria-hidden="true" />
+        <span>CariProduk</span>
+      </button>
+      <button
+        type="button"
+        onClick={onBonusClick}
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary transition-colors hover:bg-border"
+        aria-label="Bonus"
+        title="Bonus"
+      >
+        <Gift className="size-5" aria-hidden="true" />
       </button>
       <button
         type="button"
