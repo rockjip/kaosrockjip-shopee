@@ -101,7 +101,7 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
       action: adminWa
         ? {
             label: "Hubungi Admin via WhatsApp",
-            href: "https:" + "//" + "https://whatsapp.com" + "/send?phone=" + adminWa + "&text=" + encodeURIComponent("Halo Admin " + config.storeName + ", saya tertarik menjadi dropshipper."),
+            href: "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent("Halo Admin " + config.storeName + ", saya tertarik menjadi dropshipper."),
           }
         : undefined,
     })
@@ -133,7 +133,9 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const shareToWhatsApp = () => {
     const message =
       "Rekomendasi tempat cari kaos musik nih, Gudang Kaos Musik Rockjip. Langsung cek katalog lengkapnya di web app mereka ya:\nhttps://gudangkaosrockjip.com"
-  const waShareUrl = "https:" + "//" + "https://whatsapp.com" + "/send?text=" + encodeURIComponent(message)
+  const waShareUrl = "https://whatsapp.com" + encodeURIComponent(message)
+window.location.href = waShareUrl
+window.location.href = waShareUrl
 window.open(waShareUrl, "_blank", "noopener,noreferrer")
 window.open(waShareUrl, "_blank", "noopener,noreferrer")
   }
@@ -187,7 +189,8 @@ window.open(waShareUrl, "_blank", "noopener,noreferrer")
       "",
      const waOrderUrl = "https:" + "//" + "https://whatsapp.com" + "/send?phone=" + adminWa + "&text=" + encodeURIComponent(message)
 window.open(waOrderUrl, "_blank", "noopener,noreferrer")
-   const waOrderUrl = ["https:/", "https://whatsapp.com", "send?phone=" + adminWa + "&text=" + encodeURIComponent(message)].join("/")
+   const waOrderUrl = "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent(message)
+window.location.href = waOrderUrl
 window.open(waOrderUrl, "_blank", "noopener,noreferrer")
     window.location.href = "https://whatsapp.com" + adminWa + "&text=" + encodeURIComponent(message)
   }
