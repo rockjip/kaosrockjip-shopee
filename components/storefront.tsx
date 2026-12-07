@@ -37,6 +37,41 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const cart = useCart()
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("Semua")
+  useEffect(() => {
+  const applyCategoryFromUrl = () => {
+    const hash = decodeURIComponent(window.location.hash.replace("#", "")).trim().toLowerCase()
+    const params = new URLSearchParams(window.location.search)
+    const queryKat = (params.get("kategori") || "").trim().toLowerCase()
+    const target = hash || queryKat
+
+    if (!target) {
+      setCategory("Semua")
+      return
+    }
+
+    const matched = categories.find((c) => c.trim().toLowerCase() === target)
+    if (matched) {
+      setCategory(matched)
+    }
+  }
+
+  applyCategoryFromUrl()
+  window.addEventListener("hashchange", applyCategoryFromUrl)
+  return () => window.removeEventListener("hashchange", applyCategoryFromUrl)
+}, [categories])
+
+const handleSelectCategory = useCallback((selected: string) => {
+  setCategory(selected)
+  const url = new URL(window.location.href)
+  if (selected.toLowerCase() === "semua") {
+    url.hash = ""
+    url.searchParams.delete("kategori")
+  } else {
+    url.hash = encodeURIComponent(selected.toLowerCase())
+  }
+  window.history.replaceState(null, "", url.toString())
+}, [])
+
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [lightbox, setLightbox] = useState<Product | null>(null)
   const [sizeSheet, setSizeSheet] = useState<{ product: Product; mode: SizeSheetMode } | null>(null)
@@ -208,7 +243,7 @@ window.open(waOrderUrl, "_blank", "noopener,noreferrer")
             onBonusClick={openBonus}
           />
           <SearchBar value={query} onChange={setQuery} />
-          <CategoryBar categories={categories} active={category} onChange={setCategory} />
+          <CategoryBar categories={categories} active={category} onChange={handleSelectCategory} />
         </div>
       </header>
 
@@ -230,6 +265,8 @@ window.open(waOrderUrl, "_blank", "noopener,noreferrer")
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {visibleProducts.map((product) => (
+
+            
                 <ProductCard
                   key={product.id}
                   product={product}
