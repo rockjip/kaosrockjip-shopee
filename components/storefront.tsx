@@ -37,28 +37,27 @@ export function Storefront({ initialData }: { initialData: StoreData }) {
   const cart = useCart()
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("Semua")
-  useEffect(() => {
-  const applyCategoryFromUrl = () => {
-    const hash = decodeURIComponent(window.location.hash.replace("#", "")).trim().toLowerCase()
-    const params = new URLSearchParams(window.location.search)
-    const queryKat = (params.get("kategori") || "").trim().toLowerCase()
-    const target = hash || queryKat
+    useEffect(() => {
+    const applyCategoryFromUrl = () => {
+      const hash = decodeURIComponent(window.location.hash.replace("#", "")).trim().toLowerCase()
+      const params = new URLSearchParams(window.location.search)
+      const queryKat = (params.get("kategori") || "").trim().toLowerCase()
+      const target = hash || queryKat
 
-    if (!target) {
-      setCategory("Semua")
-      return
+      if (!target) return
+
+      const matched = categories.find((c) => c.trim().toLowerCase() === target)
+      setCategory(matched || target)
     }
 
-    const matched = categories.find((c) => c.trim().toLowerCase() === target)
-    if (matched) {
-      setCategory(matched)
+    applyCategoryFromUrl()
+    const timer = window.setTimeout(applyCategoryFromUrl, 300)
+    window.addEventListener("hashchange", applyCategoryFromUrl)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("hashchange", applyCategoryFromUrl)
     }
-  }
-
-  applyCategoryFromUrl()
-  window.addEventListener("hashchange", applyCategoryFromUrl)
-  return () => window.removeEventListener("hashchange", applyCategoryFromUrl)
-}, [categories])
+  }, [categories])
 
 const handleSelectCategory = useCallback((selected: string) => {
   setCategory(selected)
